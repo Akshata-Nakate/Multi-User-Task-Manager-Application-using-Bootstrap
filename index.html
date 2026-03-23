@@ -1,0 +1,765 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Multi-user Task</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/css/bootstrap.min.css" rel="stylesheet" integrity="sha384-sRIl4kxILFvY47J16cr9ZwB07vP4J8+LH7qKQnuqkuIAvNWLzeN8tE5YBujZqJLB" crossorigin="anonymous">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Roboto:ital,wght@0,100..900;1,100..900&display=swap" rel="stylesheet">
+</head>
+<body class="bg-light text-dark" style="font-family: Arial, sans-serif;">
+<div class="container mt-5" id="registerPage">
+  <div class="row justify-content-center">
+    <div class="col-md-3">
+      <div class="card shadow">
+        <div class="card-body">
+         <h3 class="text-center text-primary mb-4" style="font-family: 'Roboto', sans-serif;">Register</h3>
+
+          <div class="mb-3">
+            <label class="form-label">Username</label>
+            <input type="text" id="regUsername" class="form-control" placeholder="Enter username">
+          </div>
+
+          <div class="mb-3">
+            <label class="form-label">Password</label>
+            <input type="password" id="regPassword" class="form-control" placeholder="Enter password">
+          </div>
+
+          <div class="mb-3">
+            <label class="form-label">Role</label>
+            <select id="regRole" class="form-select">
+              <option value="">--Select--</option>
+              <option value="Manager">Manager</option>
+              <option value="Developer">Developer</option>
+            </select>
+          </div>
+
+          <button id="btnRegister" class="btn btn-primary w-100 mb-2">Register</button>
+          <div class="text-center">
+            <button class="btn btn-link p-0" id="btnMoveLogin">
+              Already Registered? Login
+            </button>
+          </div>
+         <div id="regMsg" class="text-dark fw-bold mt-3 text-center"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="container mt-5 d-none" id="loginPage">
+  <div class="row justify-content-center">
+    <div class="col-md-3">
+      <div class="card shadow">
+        <div class="card-body">
+         <h3 class="text-center text-primary mb-4" style="font-family: 'Roboto', sans-serif;">Login</h3>
+          <div class="mb-3">
+            <label class="form-label">Username</label>
+            <input type="text" id="loginUsername" class="form-control">
+          </div>
+
+          <div class="mb-3">
+            <label class="form-label">Password</label>
+            <input type="password" id="loginPassword" class="form-control">
+          </div>
+
+          <button id="btnLogin" class="btn btn-primary w-100 mb-2">Login</button>
+          <button id="btnBackRegister" class="btn btn-primary w-100 mb-2">Back</button>
+         
+          <div id="loginMsg" class="text-dark fw-bold mt-3 text-center"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="container mt-5 d-none" id="dashboard">
+  <div class="card shadow">
+    <div class="card-body">
+
+      <div class="d-flex justify-content-between align-items-center mb-3">
+       <h4 class="text-primary" style="font-family: 'Roboto', sans-serif;">
+          Welcome, <span id="currentUsername"></span> (Manager)
+       </h4>
+       <div>
+      <button onclick="showSummary()" class="btn btn-primary me-2">Summary</button>
+      <button onclick="logout()" class="btn btn-primary">Logout</button>
+    </div>
+      </div>
+
+     <h5 class="text-dark">Create / Assign Task</h5>
+
+      <div class="row g-3 mb-3">
+        <div class="col-md-4">
+          <input type="text" id="taskName" class="form-control" placeholder="Task Name">
+        </div>
+        <div class="col-md-3">
+          <input type="date" id="taskDate" class="form-control">
+        </div>
+        <div class="col-md-3">
+          <select id="assignDeveloper" class="form-select">
+            <option value="">-- Select Developer --</option>
+          </select>
+        </div>
+        <div class="col-md-2 d-grid">
+          <button id="addTaskBtn" class="btn btn-primary">Add To Developer</button>
+        </div>
+      </div>
+
+      <button id="addSelfBtn" class="btn btn-primary mb-3">Add to Myself</button>
+
+      <div id="taskMsg" class="text-dark fw-bold mb-3"></div>
+
+      <div class="mb-3">
+        <button id="btnTotal" class="btn btn-primary me-2">Total</button>
+        <button id="btnPending" class="btn btn-primary me-2">Pending</button>
+        <button id="btnComplete" class="btn btn-primary">Completed</button>
+      </div>
+
+      <div class="table-responsive">
+        <table class="table table-bordered table-hover text-center">
+          <thead class="table-primary">
+            <tr>
+              <th>ID</th>
+              <th>Task</th>
+              <th>Date</th>
+              <th>Type</th>
+              <th>Status</th>
+              <th>Action</th>
+            </tr>
+          </thead>
+          <tbody id="taskBody"></tbody>
+        </table>
+      </div>
+
+    </div>
+  </div>
+</div>
+
+
+<div class="container mt-5 d-none" id="developerDashboard">
+  <div class="card shadow">
+    <div class="card-body">
+
+      <div class="d-flex justify-content-between align-items-center mb-3">
+        <h4 class="text-primary" style="font-family: 'Roboto', sans-serif;">
+           Welcome, <span id="devUsername"></span> (Developer)
+        </h4>
+      <div>
+       <button onclick="showSummary()" class="btn btn-primary me-2">Summary</button>
+      <button onclick="logout()" class="btn btn-primary">Logout</button>
+     </div>
+      </div>
+
+      <div class="mb-3">
+        <button id="devBtnTotal" class="btn btn-primary me-2">Total</button>
+        <button id="devBtnPending" class="btn btn-primary me-2">Pending</button>
+        <button id="devBtnComplete" class="btn btn-primary">Completed</button>
+      </div>
+
+      <div class="table-responsive">
+        <table class="table table-bordered table-hover text-center">
+          <thead class="table-primary">
+            <tr>
+              <th>ID</th>
+              <th>Task</th>
+              <th>Date</th>
+              <th>Type</th>
+              <th>Status</th>
+              <th>Action</th>
+            </tr>
+          </thead>
+          <tbody id="devTaskBody"></tbody>
+        </table>
+      </div>
+
+    </div>
+  </div>
+</div>
+
+
+<div class="container mt-5 d-none" id="summaryPage">
+  <div class="card shadow">
+    <div class="card-body text-center">
+
+      <h4 class="text-primary mb-3" style="font-family: 'Roboto', sans-serif;">System Summary</h4>
+      <button onclick="closeSummary()" class="btn btn-primary mb-4">Back</button>
+      <div id="summaryError" class="text-danger text-center mb-3"></div>
+
+      <div class="row mb-4">
+        <div class="col-md-4">
+          <div class="alert alert-primary" id="sumTotalBox">Total Tasks: 0</div>
+        </div>
+        <div class="col-md-4">
+          <div class="alert alert-primary" id="sumOpenBox">Open Tasks: 0</div>
+        </div>
+        <div class="col-md-4">
+          <div class="alert alert-primary" id="sumCompletedBox">Completed Tasks: 0</div>
+        </div>
+      </div>
+
+      <div class="table-responsive">
+        <table class="table table-bordered text-center">
+          <thead class="table-primary">
+            <tr>
+              <th>User</th>
+              <th>Open</th>
+              <th>Completed</th>
+              <th>Completed Today</th>
+              <th>Last Completed At</th>
+            </tr>
+          </thead>
+          <tbody id="summaryTableBody"></tbody>
+        </table>
+      </div>
+
+    </div>
+  </div>
+</div>
+
+
+<script>
+var users = [];
+var currentUser = null;
+var currentRole = null; 
+
+document.getElementById("btnRegister").onclick = function(){
+
+  var username = document.getElementById("regUsername").value;
+  var password = document.getElementById("regPassword").value;
+  var role = document.getElementById("regRole").value;
+
+  var regMsg = document.getElementById("regMsg");
+
+  if (username === "" || password === "" || role === "") {
+  regMsg.innerText = "Fill all fields!";
+  return;
+}
+
+if (username.length < 3) {
+  regMsg.innerText = "Username must be at least 3 characters!";
+  return;
+}
+
+if (password.length < 3) {
+  regMsg.innerText = "Password must be at least 3 characters!";
+  return;
+}
+
+  var exists=false;
+
+  for(var i=0;i<users.length;i++){
+    if(users[i].username===username){
+      exists=true;
+      break;
+    }
+  }
+
+  if(exists){
+    regMsg.innerText="User already exists!";
+    return;
+  }
+
+  users[users.length]={
+    username:username,
+    password:password,
+    role:role
+  };
+  document.getElementById("regUsername").value = "";
+  document.getElementById("regPassword").value = "";
+  document.getElementById("regRole").value = "";
+
+  registerPage.classList.add("d-none");
+  loginPage.classList.remove("d-none");
+};
+
+document.getElementById("btnMoveLogin").onclick=function(){
+registerPage.classList.add("d-none");
+loginPage.classList.remove("d-none");
+
+document.getElementById("loginMsg").innerText = "";
+document.getElementById("loginUsername").value = "";
+document.getElementById("loginPassword").value = "";
+
+};
+
+document.getElementById("btnBackRegister").onclick = function () {
+
+     loginPage.classList.add("d-none");
+     registerPage.classList.remove("d-none");
+
+     document.getElementById("regUsername").value = "";
+     document.getElementById("regPassword").value = "";
+     document.getElementById("regRole").value = "";
+     document.getElementById("regMsg").innerText = "";
+};
+
+btnLogin.onclick = function () {
+
+  const u = loginUsername.value;
+  const p = loginPassword.value;
+
+  if (u === "" || p === "") {
+    loginMsg.innerText = "Fill all fields!";
+    return;
+  }
+
+  let exist = false;
+  let role = "";
+
+  for (let i = 0; i < users.length; i++) {
+
+    if (users[i].username === u && users[i].password === p) {
+
+      exist = true;
+      currentUser = u;
+      role = users[i].role;
+      currentRole = role;
+      break;
+    }
+  }
+
+  if (!exist) {
+    loginMsg.innerText = "Invalid credentials!";
+    return;
+  }
+   loginMsg.innerText = "";
+
+  loginPage.classList.add("d-none");
+
+ 
+  if (role === "Manager") {
+
+    dashboard.classList.remove("d-none");
+    developerDashboard.classList.add("d-none");
+
+    currentUsername.innerText = currentUser;
+    currentRole.innerText = role;
+
+     loadDevelopers();
+    taskApp.showManagerTasks();
+
+  }
+ 
+  if (role === "Developer") {
+
+    dashboard.classList.add("d-none");
+    developerDashboard.classList.remove("d-none");
+
+    devUsername.innerText = currentUser;
+
+    taskApp.showDevTasks();  
+  }
+};
+   
+function logout() {
+
+ currentUser = null;
+ currentRole = null;
+
+ dashboard.classList.add("d-none");
+
+  if (document.getElementById("developerDashboard")) {
+   developerDashboard.classList.add("d-none");
+  }
+  loginPage.classList.add("d-none");
+
+  registerPage.classList.remove("d-none");
+
+document.getElementById("regUsername").value = "";
+document.getElementById("regPassword").value = "";
+document.getElementById("regRole").value = "";
+
+document.getElementById("loginUsername").value = "";
+document.getElementById("loginPassword").value = "";
+
+document.getElementById("regMsg").innerText = "";
+document.getElementById("loginMsg").innerText = "";
+}
+
+function loadDevelopers() {
+
+  const assignDeveloper = document.getElementById("assignDeveloper");
+
+  assignDeveloper.innerHTML = '<option value="">-- Select Developer --</option>';
+
+  for (let i = 0; i < users.length; i++) {
+
+    if (users[i].role === "Developer") {
+
+      const opt = document.createElement("option");
+      opt.value = users[i].username;
+      opt.text = users[i].username;
+
+      assignDeveloper.add(opt);   
+    }
+  }
+}
+
+class Task {
+  constructor(id, name, date, type, assignedTo) {
+    this.id = id;
+    this.name = name;
+    this.date = date;
+    this.type = type;
+    this.assignedTo = assignedTo;  
+    this.status = "Pending";
+    this.completedAt = null;
+  }
+}
+
+class TaskManager {
+      constructor() {
+        this.tasks = [];
+        this.devCounter = 1;   
+        this.selfCounter = 1;  
+}
+
+showManagerTasks() {
+
+  const arr = [];
+
+  for (let i = 0; i < this.tasks.length; i++) {
+
+    if (this.tasks[i].assignedTo === currentUser) {
+      arr[arr.length] = this.tasks[i];
+    }
+
+  }
+
+  this.displayTasks(arr);
+}
+
+
+addEvents() {
+
+  document.getElementById("btnTotal").onclick = () => taskApp.showManagerTasks();
+
+  document.getElementById("btnPending").onclick = () => {
+
+  const arr = taskApp.tasks.filter(t => t.assignedTo === currentUser && t.status === "Pending");
+
+  taskApp.displayTasks(arr);
+};
+
+  document.getElementById("btnComplete").onclick = () => {
+
+  const arr = taskApp.tasks.filter(t => t.assignedTo === currentUser && t.status === "Complete");
+
+  taskApp.displayTasks(arr);
+};
+
+  document.getElementById("devBtnTotal").onclick = () => taskApp.showDevTasks();
+
+  document.getElementById("devBtnPending").onclick = () => {
+    const arr = taskApp.tasks.filter(t => t.assignedTo === currentUser && t.status === "Pending");
+    taskApp.displayDev(arr);
+  };
+
+  document.getElementById("devBtnComplete").onclick = () => {
+    const arr = taskApp.tasks.filter(t => t.assignedTo === currentUser && t.status === "Complete");
+    taskApp.displayDev(arr);
+  };
+}
+
+displayTasks(list) {
+    const taskBody = document.getElementById("taskBody");
+    let html = "";
+
+    for (let i = 0; i < list.length; i++) {
+        const t = list[i];
+
+        const rowClass = (t.status === "Pending") ? "pending" : "done";
+
+        const btnText = (t.status === "Pending") ? "Done" : "Undo";
+
+        html +=
+            "<tr class='" + rowClass + "'>" +
+                "<td>" + t.id + "</td>" +
+                "<td>" + t.name + "</td>" +
+                "<td>" + t.date + "</td>" +
+                "<td>" + t.type + "</td>" +
+                "<td>" + t.status + "</td>" +
+                "<td><button class='btn btn-primary btn-sm' onclick='taskApp.changeStatus(" 
+                + t.id + ", \"" + t.assignedTo + "\")'>" + btnText + "</button></td>"
+    }
+
+    taskBody.innerHTML = html;
+}
+
+changeStatus(id, user) {
+
+  for (let i = 0; i < this.tasks.length; i++) {
+
+    if (this.tasks[i].id === id && this.tasks[i].assignedTo === user) {
+
+      if (this.tasks[i].status === "Pending") {
+        this.tasks[i].status = "Complete";
+        this.tasks[i].completedAt = new Date().toLocaleString();  
+      } else {
+        this.tasks[i].status = "Pending";
+        this.tasks[i].completedAt = null;  
+      }
+
+      break;
+    }
+  }
+
+  if (!developerDashboard.classList.contains("d-none")) {
+    const arr = this.tasks.filter(t => t.assignedTo === currentUser);
+    this.displayDev(arr);
+  } else {
+    const arr = this.tasks.filter(t => t.assignedTo === currentUser);
+    this.displayTasks(arr);
+  }
+}
+
+showTotal() {
+    this.displayTasks(this.tasks);
+}
+
+showPending() {
+    const pending = [];
+
+    for (let i = 0; i < this.tasks.length; i++) {
+        const task = this.tasks[i];  
+        if (task.status === "Pending") {
+            pending[pending.length] = this.tasks[i]; 
+        }  
+    }
+
+    this.displayTasks(pending);
+}
+
+showDevTasks() {
+
+  const body = document.getElementById("devTaskBody");
+
+  let html = "";
+
+  for (let i = 0; i < this.tasks.length; i++) {
+
+    const t = this.tasks[i];
+
+    if (t.assignedTo === currentUser) {
+
+      const rowClass = (t.status === "Pending") ? "pending" : "done";
+      const btnText = (t.status === "Pending") ? "Done" : "Undo";
+
+      html +=
+        "<tr class='" + rowClass + "'>" +
+        "<td>" + t.id + "</td>" +
+        "<td>" + t.name + "</td>" +
+        "<td>" + t.date + "</td>" +
+        "<td>" + t.type + "</td>" +
+        "<td>" + t.status + "</td>" +
+       "<td><button class='btn btn-primary btn-sm' onclick='taskApp.changeStatus(" 
+        + t.id + ", \"" + t.assignedTo + "\")'>" + btnText + "</button></td>"
+    }
+  }
+
+  body.innerHTML = html;
+}
+displayDev(list) {
+
+  const body = document.getElementById("devTaskBody");
+  let html = "";
+
+  for (let i = 0; i < list.length; i++) {
+
+    const t = list[i];
+
+    const rowClass = (t.status === "Pending") ? "pending" : "done";
+    const btnText = (t.status === "Pending") ? "Done" : "Undo";
+
+   html +=
+  "<tr class='" + rowClass + "'>" +
+  "<td>" + t.id + "</td>" +
+  "<td>" + t.name + "</td>" +
+  "<td>" + t.date + "</td>" +
+  "<td>" + t.type + "</td>" +
+  "<td>" + t.status + "</td>" +
+  "<td><button class='btn btn-primary btn-sm' onclick='taskApp.changeStatus(" 
+   + t.id + ", \"" + t.assignedTo + "\")'>" + btnText + "</button></td>"
+}
+
+  body.innerHTML = html;
+}
+
+showComplete() {
+    const complete = [];
+
+    for (var i = 0; i < this.tasks.length; i++) {
+        if (this.tasks[i].status === "Complete") {
+            complete[complete.length] = this.tasks[i];  
+        }
+    }
+
+    this.displayTasks(complete);
+   }
+}
+document.getElementById("addTaskBtn").onclick = function () {
+
+  const name = taskName.value;
+  const date = taskDate.value;
+  const dev = assignDeveloper.value;
+
+  if (name === "" || date === "" || dev === "") {
+    taskMsg.innerText = "Fill all fields!";
+    return;
+  }
+
+  taskMsg.innerText = "";
+
+  const task = new Task(taskApp.devCounter,name,date,"Assigned",dev);
+  taskApp.devCounter++;
+
+ taskApp.tasks[taskApp.tasks.length] = task;
+
+  taskApp.showManagerTasks();
+  taskName.value = "";
+  taskDate.value = "";
+  assignDeveloper.value = "";
+};
+
+document.getElementById("addSelfBtn").onclick = function () {
+
+  const name = taskName.value;
+  const date = taskDate.value;
+
+  if (name === "" || date === "") {
+    taskMsg.innerText = "Fill all fields!";
+    return;
+  }
+
+  taskMsg.innerText = "";
+
+ const task = new Task(taskApp.selfCounter,name,date,"Self",currentUser);
+ taskApp.selfCounter++;
+
+  taskApp.tasks[taskApp.tasks.length] = task;
+
+  taskApp.showManagerTasks();
+
+  taskName.value = "";
+  taskDate.value = "";
+};
+
+ const taskApp = new TaskManager();
+ taskApp.addEvents();
+
+function showSummary() {
+
+  if (!currentUser) {
+    document.getElementById("summaryError").innerText = "Please login first!";
+    return;
+  }
+
+  document.getElementById("summaryError").innerText = "";
+  dashboard.classList.add("d-none");
+  developerDashboard.classList.add("d-none");
+  loginPage.classList.add("d-none");
+  registerPage.classList.add("d-none");
+
+  summaryPage.classList.remove("d-none");
+
+  let total = 0;
+  let completed = 0;
+  let open = 0;
+
+  let userStats = {};
+
+  const today = new Date().toISOString().split("T")[0];
+
+  for (let i = 0; i < taskApp.tasks.length; i++) {
+
+    const t = taskApp.tasks[i];
+
+    if (currentRole === "Developer" && t.assignedTo !== currentUser) {
+  continue;
+}
+
+ total++; 
+
+    if (!userStats[t.assignedTo]) {
+      userStats[t.assignedTo] = {
+        open: 0,
+        completed: 0,
+        today: 0,
+        lastCompletedAt: "-" 
+      };
+    }
+
+    if (t.status === "Pending") {
+      open++;
+      userStats[t.assignedTo].open++;
+    }
+
+    if (t.status === "Complete") {
+      completed++;
+      userStats[t.assignedTo].completed++;
+
+      if (t.completedAt) {
+    userStats[t.assignedTo].lastCompletedAt = t.completedAt;
+  }
+      if (t.date === today) {
+        userStats[t.assignedTo].today++;
+      }
+    }
+  }
+
+  document.getElementById("sumTotalBox").innerText =
+    "Total Tasks: " + total;
+
+  document.getElementById("sumOpenBox").innerText =
+    "Open Tasks: " + open;
+
+  document.getElementById("sumCompletedBox").innerText =
+    "Completed Tasks: " + completed;
+
+  const body = document.getElementById("summaryTableBody");
+  body.innerHTML = "";
+
+  for (let user in userStats) {
+
+    if (currentRole === "Developer" && user !== currentUser) {
+    continue;
+  }
+    const row = document.createElement("tr");
+
+    let role = "";
+
+  for (let i = 0; i < users.length; i++) {
+    if (users[i].username === user) {
+      role = users[i].role;
+      break;
+    }
+  }
+
+    row.innerHTML =
+     "<td>" + user + " (" + role + ")</td>" +
+
+      "<td>" + userStats[user].open + "</td>" +
+      "<td>" + userStats[user].completed + "</td>" +
+      "<td>" + userStats[user].today + "</td>" +
+      "<td>" + userStats[user].lastCompletedAt + "</td>";
+
+    body.appendChild(row);
+  }
+}
+function closeSummary() {
+
+  summaryPage.classList.add("d-none");
+
+  if (currentRole === "Manager") {
+    dashboard.classList.remove("d-none");
+  } 
+  else if (currentRole === "Developer") {
+    developerDashboard.classList.remove("d-none");
+  }
+}
+</script>
+</body>
+</html>
